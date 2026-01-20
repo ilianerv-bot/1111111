@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автобусный транспорт - Техническая документация</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #0f172a;
+            --dark-card: #1e293b;
+            --dark-border: #334155;
+            --accent-blue: #3b82f6;
+            --accent-orange: #f97316;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        body.light-theme {
+            --dark-bg: #f8fafc;
+            --dark-card: #ffffff;
+            --dark-border: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+        }
+        
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 20%);
+            z-index: -1;
+        }
+        
+        /* Шапка сайта */
+        header {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--dark-border);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .profile-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-blue), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            color: var(--text-primary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+        
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover {
+            color: var(--text-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        nav a i {
+            margin-right: 8px;
+        }
+        
+        .separator {
+            height: 3px;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-orange));
+            margin: 0;
+        }
+        
+        .content-section {
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .glass-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--dark-border);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-title {
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            color: var(--accent-orange);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .info-box {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            padding: 25px;
+            border-left: 4px solid var(--accent-blue);
+            transition: transform 0.3s ease;
+        }
+        
+        .info-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .info-box h4 {
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* ГАЛЕРЕЯ: 2 картинки слева, текст справа от каждой */
+        .gallery-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .gallery-item {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+        
+        .bus-image {
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            border-radius: 12px;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid var(--dark-border);
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .bus-image:hover {
+            transform: scale(1.03);
+            border-color: var(--accent-orange);
+            box-shadow: 0 15px 35px rgba(249, 115, 22, 0.2);
+        }
+        
+        .image-text-content {
+            flex: 1;
+            padding: 25px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-blue);
+        }
+        
+        .image-text-content h3 {
+            color: var(--accent-orange);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        /* Карусель автобусов */
+        .bus-carousel-container {
+            margin-top: 50px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            border: 1px solid var(--dark-border);
+            background: rgba(15, 23, 42, 0.8);
+        }
+        
+        .bus-carousel-slide {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        
+        .bus-carousel-item {
+            min-width: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .bus-carousel-img {
+            width: 90%;
+            max-width: 800px;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 3px solid var(--accent-blue);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            background-color: rgba(30, 41, 59, 0.5);
+        }
+        
+        .bus-carousel-text {
+            max-width: 800px;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-orange);
+        }
+        
+        .bus-carousel-text h3 {
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .bus-carousel-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-top: 30px;
+            padding: 20px;
+        }
+        
+        .bus-carousel-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--dark-card);
+            border: 2px solid var(--dark-border);
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bus-carousel-btn:hover {
+            background: var(--accent-orange);
+            border-color: var(--accent-orange);
+            transform: scale(1.1);
+        }
+        
+        .bus-carousel-dots {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .bus-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--dark-border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .bus-dot.active {
+            background: var(--accent-orange);
+            transform: scale(1.2);
+            box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
+        }
+        
+        /* Стили для альтернативных изображений */
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, var(--dark-card), var(--dark-bg));
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+        
+        .image-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--accent-blue);
+        }
+        
+        footer {
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid var(--dark-border);
+            padding: 40px;
+            margin-top: 60px;
+        }
+        
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--accent-blue);
+        }
+        
+        /* Взрыв без ракеты */
+        .explosion {
+            position: fixed;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff6b6b 0%, #ff8e53 20%, #ffd166 40%, transparent 70%);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+        }
+        
+        @media (max-width: 1024px) {
+            .gallery-item {
+                flex-direction: column;
+            }
+            
+            .bus-image {
+                max-width: 100%;
+            }
+            
+            .bus-carousel-img {
+                height: 350px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+            
+            .header-left {
+                flex-direction: column;
+                text-align: center;
+                width: 100%;
+            }
+            
+            .controls {
+                justify-content: center;
+                width: 100%;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bus-image {
+                height: 250px;
+            }
+            
+            .bus-carousel-img {
+                height: 250px;
+            }
+            
+            .bus-carousel-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .bus-carousel-text {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированный фон -->
+    <div class="animated-bg"></div>
+    
+    <!-- Элемент взрыва -->
+    <div class="explosion" id="explosion"></div>
+    
+    <!-- Шапка сайта -->
+    <header>
+        <div class="header-left">
+            <div class="profile">
+                <div class="profile-img">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-info">
+                    <h3>Лебедев Илья</h3>
+                    <p>Инженер-транспортник</p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="themeToggle" class="control-btn" title="Переключить тему">
+                    <i class="fas fa-moon"></i> Тема
+                </button>
+                <button id="explodeBtn" class="control-btn" title="Запустить взрыв">
+                    <i class="fas fa-bomb"></i> ???
+                </button>
+            </div>
+        </div>
+        
+        <nav>
+            <ul>
+                <li><a href="#"><i class="fas fa-home"></i> Главная</a></li>
+                <li><a href="#"><i class="fas fa-bus"></i> Автобусы</a></li>
+                <li><a href="#"><i class="fas fa-cogs"></i> Технологии</a></li>
+                <li><a href="#"><i class="fas fa-book"></i> Документация</a></li>
+                <li><a href="#"><i class="fas fa-envelope"></i> Контакты</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <!-- Разделительная линия -->
+    <div class="separator"></div>
+    
+    <!-- Основной контент -->
+    <main>
+        <!-- Секция 1: Квадратики с текстом -->
+        <section class="content-section">
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-info-circle"></i> Техническая документация</h2>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <h4><i class="fas fa-microchip"></i> Электронные системы</h4>
+                        <p>Современные автобусы оснащены сложными электронными системами управления, которые требуют профессионального обслуживания.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4><i class="fas fa-tachometer-alt"></i> Параметры работы</h4>
+                        <p>Оптимальные параметры работы двигателя и трансмиссии обеспечивают экономичность и длительный срок службы.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4><i class="fas fa-tools"></i> Техническое обслуживание</h4>
+                        <p>Регулярное техническое обслуживание является ключевым фактором надежности автобусного парка.</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4><i class="fas fa-chart-line"></i> Эффективность систем</h4>
+                        <p>Мониторинг эффективности систем позволяет оптимизировать расходы на эксплуатацию и повысить рентабельность.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Секция 2: 2 картинки с текстом справа -->
+        <section class="content-section">
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-images"></i> Модели автобусов</h2>
+                
+                <div class="gallery-container">
+                    <!-- Первая картинка с текстом справа -->
+                    <div class="gallery-item">
+                        <div class="bus-image" id="cityBusImage">
+                            <div class="image-placeholder" id="cityBusPlaceholder">
+                                <i class="fas fa-bus"></i>
+                                <p>Городской автобус</p>
+                            </div>
+                        </div>
+                        
+                        <div class="image-text-content">
+                            <h3><i class="fas fa-bus"></i> Городской автобус</h3>
+                            <p>Современные городские автобусы оснащены передовыми технологиями для комфортной перевозки пассажиров:</p>
+                            <ul style="margin: 15px 0 15px 20px; color: var(--text-secondary);">
+                                <li>Гибридные или электрические двигатели</li>
+                                <li>Низкий пол для удобства посадки</li>
+                                <li>Системы климат-контроля</li>
+                                <li>Бесплатный Wi-Fi и USB-розетки</li>
+                            </ul>
+                            <p>Такие автобусы предназначены для интенсивного городского движения и перевозки большого количества пассажиров.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Вторая картинка с текстом справа -->
+                    <div class="gallery-item">
+                        <div class="bus-image" id="touristBusImage">
+                            <div class="image-placeholder" id="touristBusPlaceholder">
+                                <i class="fas fa-suitcase-rolling"></i>
+                                <p>Туристический автобус</p>
+                            </div>
+                        </div>
+                        
+                        <div class="image-text-content">
+                            <h3><i class="fas fa-suitcase-rolling"></i> Туристический автобус</h3>
+                            <p>Туристические автобусы оснащены современными системами комфорта для длительных поездок. Особенности включают:</p>
+                            <ul style="margin: 15px 0 15px 20px; color: var(--text-secondary);">
+                                <li>Удобные кресла с регулировкой</li>
+                                <li>Системы климат-контроля</li>
+                                <li>Мультимедийные развлекательные системы</li>
+                                <li>Большие панорамные окна для обзора</li>
+                            </ul>
+                            <p>Такие автобусы предназначены для междугородних и международных перевозок туристов, обеспечивая максимальный комфорт в пути.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>.
+        </section>
+        
+        <!-- Секция 3: Карусель картинок автобусов -->
+        <section class="content-section">
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-sliders-h"></i> Галерея автобусов</h2>
+                
+                <div class="bus-carousel-container">
+                    <div class="bus-carousel-slide" id="busCarouselSlide">
+                        <!-- Слайд 1 -->
+                        <div class="bus-carousel-item">
+                            <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                                 alt="Сочлененный автобус" class="bus-carousel-img"
+                                 onerror="this.src='data:image/svg+xml;charset=UTF-8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"400\" viewBox=\"0 0 800 400\"><rect width=\"800\" height=\"400\" fill=\"%231e293b\"/><text x=\"400\" y=\"200\" font-family=\"Arial\" font-size=\"24\" fill=\"%233b82f6\" text-anchor=\"middle\" dy=\".3em\">Сочленённый автобус</text></svg>'">
+                            <div class="bus-carousel-text">
+                                <h3>Сочленённые автобусы Ikarus</h3>
+                                <p>Сочленённые автобусы, такие как венгерский Ikarus 280, широко использовались в странах социалистического лагеря. Длина составляет около 17 метров, что позволяет перевозить до 200 пассажиров. Особенность - шарнирное сочленение между секциями, что делает их идеальными для городских маршрутов с высокой пассажиропроводностью.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Слайд 2 -->
+                        <div class="bus-carousel-item">
+                            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                                 alt="Троллейбус" class="bus-carousel-img"
+                                 onerror="this.src='data:image/svg+xml;charset=UTF-8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"400\" viewBox=\"0 0 800 400\"><rect width=\"800\" height=\"400\" fill=\"%231e293b\"/><text x=\"400\" y=\"200\" font-family=\"Arial\" font-size=\"24\" fill=\"%233b82f6\" text-anchor=\"middle\" dy=\".3em\">Троллейбус</text></svg>'">
+                            <div class="bus-carousel-text">
+                                <h3>Троллейбусы современного типа</h3>
+                                <p>Современные троллейбусы оснащены системами автономного хода на аккумуляторах, что позволяет им преодолевать участки без контактной сети. Экологически чистый транспорт, популярный во многих городах Европы и СНГ. Снижает уровень шума и вредных выбросов в атмосферу.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Слайд 3 -->
+                        <div class="bus-carousel-item">
+                            <img src="https://images.unsplash.com/photo-1570125909232-eb263c188f7e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                                 alt="Двухэтажный автобус" class="bus-carousel-img"
+                                 onerror="this.src='data:image/svg+xml;charset=UTF-8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"400\" viewBox=\"0 0 800 400\"><rect width=\"800\" height=\"400\" fill=\"%231e293b\"/><text x=\"400\" y=\"200\" font-family=\"Arial\" font-size=\"24\" fill=\"%233b82f6\" text-anchor=\"middle\" dy=\".3em\">Двухэтажный автобус</text></svg>'">
+                            <div class="bus-carousel-text">
+                                <h3>Двухэтажные туристические автобусы</h3>
+                                <p>Neoplan Skyliner - один из самых роскошных двухэтажных автобусов для междугородних перевозок. Высота достигает 4 метров, что позволяет разместить комфортабельные сидения в двух уровнях. Оборудован туалетом, мини-кухней, системами развлечения и кондиционирования воздуха.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Слайд 4 -->
+                        <div class="bus-carousel-item">
+                            <img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                                 alt="Электробус" class="bus-carousel-img"
+                                 onerror="this.src='data:image/svg+xml;charset=UTF-8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"400\" viewBox=\"0 0 800 400\"><rect width=\"800\" height=\"400\" fill=\"%231e293b\"/><text x=\"400\" y=\"200\" font-family=\"Arial\" font-size=\"24\" fill=\"%233b82f6\" text-anchor=\"middle\" dy=\".3em\">Электробус</text></svg>'">
+                            <div class="bus-carousel-text">
+                                <h3>Электробусы нового поколения</h3>
+                                <p>Современные электробусы полностью работают на электротяге, имеют запас хода до 300 км на одном заряде. Оснащены рекуперативными тормозами, которые заряжают батареи при торможении. Нулевые выбросы и низкий уровень шума делают их идеальными для городской среды.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Слайд 5 -->
+                        <div class="bus-carousel-item">
+                            <img src="https://i.imgur.com/evOZ9WT.png" 
+                                 alt="Артем Демеш" class="bus-carousel-img"
+                                 onerror="this.src='data:image/svg+xml;charset=UTF-8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"400\" viewBox=\"0 0 800 400\"><rect width=\"800\" height=\"400\" fill=\"%231e293b\"/><text x=\"400\" y=\"200\" font-family=\"Arial\" font-size=\"24\" fill=\"%233b82f6\" text-anchor=\"middle\" dy=\".3em\</text></svg>'">
+                            <div class="bus-carousel-text">
+                                <h3>Артем Демеш</h3>
+                                <p>Он любит автобусы .</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Навигация карусели -->
+                    <div class="bus-carousel-nav">
+                        <button class="bus-carousel-btn" id="busPrevBtn">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        
+                        <div class="bus-carousel-dots" id="busCarouselDots"></div>
+                        
+                        <button class="bus-carousel-btn" id="busNextBtn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Подвал -->
+    <footer>
+        <div class="footer-content">
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                © 2024 Техническая документация по автобусному транспорту. Все права защищены.
+            </p>
+            
+            <div class="footer-links">
+                <a href="#"><i class="fas fa-shield-alt"></i> Политика конфиденциальности</a>
+                <a href="#"><i class="fas fa-file-contract"></i> Условия использования</a>
+                <a href="#"><i class="fas fa-sitemap"></i> Карта сайта</a>
+                <a href="#"><i class="fas fa-envelope"></i> Обратная связь</a>
+                <a href="#"><i class="fas fa-question-circle"></i> Помощь</a>
+            </div>
+            
+            <p style="margin-top: 30px; color: var(--text-secondary); font-size: 0.9rem;">
+                <i class="fas fa-bus" style="color: var(--accent-orange); margin-right: 8px;"></i>
+                Сайт создан для демонстрации современных технологий в автобусной индустрии
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Переключение светлой/темной темы
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        // Проверяем сохраненную тему
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-theme');
+            themeIcon.className = 'fas fa-sun';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            
+            if (document.body.classList.contains('light-theme')) {
+                themeIcon.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeIcon.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        
+        // Эффект взрыва (без ракеты)
+        const explodeBtn = document.getElementById('explodeBtn');
+        const explosion = document.getElementById('explosion');
+        
+        explodeBtn.addEventListener('click', () => {
+            // Центр экрана для взрыва
+            const explosionX = window.innerWidth / 2;
+            const explosionY = window.innerHeight / 2;
+            
+            // Сбрасываем стили взрыва
+            explosion.style.left = explosionX + 'px';
+            explosion.style.top = explosionY + 'px';
+            explosion.style.opacity = '0';
+            explosion.style.width = '0';
+            explosion.style.height = '0';
+            
+            // Анимация взрыва
+            setTimeout(() => {
+                explosion.style.transition = 'all 0.5s cubic-bezier(0.2, 0.8, 0.3, 1)';
+                explosion.style.opacity = '0.9';
+                explosion.style.width = '400px';
+                explosion.style.height = '400px';
+                
+                // Эффект сотрясения страницы
+                document.body.style.transition = 'transform 0.1s';
+                document.body.style.transform = 'translate(10px, 10px)';
+                
+                setTimeout(() => {
+                    document.body.style.transform = 'translate(-10px, -10px)';
+                    
+                    setTimeout(() => {
+                        document.body.style.transform = 'translate(0, 0)';
+                    }, 100);
+                }, 100);
+                
+                // Исчезновение взрыва
+                setTimeout(() => {
+                    explosion.style.opacity = '0';
+                    explosion.style.width = '0';
+                    explosion.style.height = '0';
+                }, 600);
+            }, 10);
+        });
+        
+        // Загрузка изображений для первых двух карточек
+        function loadGalleryImages() {
+            const cityBusImage = document.getElementById('cityBusImage');
+            const touristBusImage = document.getElementById('touristBusImage');
+            
+            // Альтернативные источники изображений
+            const cityBusSources = [
+                'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/LT_471_%28LTZ_1471%29_Arriva_London_New_Routemaster_%2819522859218%29.jpg/800px-LT_471_%28LTZ_1471%29_Arriva_London_New_Routemaster_%2819522859218%29.jpg'
+            ];
+            
+            const touristBusSources = [
+                'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+                'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Setra_S_417_GT-HD_-_Flickr_-_panther.net.jpg/800px-Setra_S_417_GT-HD_-_Flickr_-_panther.net.jpg'
+            ];
+            
+            // Загружаем первое изображение для городского автобуса
+            const cityImg = new Image();
+            cityImg.onload = function() {
+                cityBusImage.style.backgroundImage = `url('${cityBusSources[0]}')`;
+                document.getElementById('cityBusPlaceholder').style.display = 'none';
+            };
+            cityImg.onerror = function() {
+                // Пробуем второй источник
+                const cityImg2 = new Image();
+                cityImg2.onload = function() {
+                    cityBusImage.style.backgroundImage = `url('${cityBusSources[1]}')`;
+                    document.getElementById('cityBusPlaceholder').style.display = 'none';
+                };
+                cityImg2.onerror = function() {
+                    // Оставляем placeholder, если оба источника недоступны
+                    console.log('Не удалось загрузить изображение городского автобуса');
+                };
+                cityImg2.src = cityBusSources[1];
+            };
+            cityImg.src = cityBusSources[0];
+            
+            // Загружаем первое изображение для туристического автобуса
+            const touristImg = new Image();
+            touristImg.onload = function() {
+                touristBusImage.style.backgroundImage = `url('${touristBusSources[0]}')`;
+                document.getElementById('touristBusPlaceholder').style.display = 'none';
+            };
+            touristImg.onerror = function() {
+                // Пробуем второй источник
+                const touristImg2 = new Image();
+                touristImg2.onload = function() {
+                    touristBusImage.style.backgroundImage = `url('${touristBusSources[1]}')`;
+                    document.getElementById('touristBusPlaceholder').style.display = 'none';
+                };
+                touristImg2.onerror = function() {
+                    // Оставляем placeholder, если оба источника недоступны
+                    console.log('Не удалось загрузить изображение туристического автобуса');
+                };
+                touristImg2.src = touristBusSources[1];
+            };
+            touristImg.src = touristBusSources[0];
+        }
+        
+        // Карусель автобусов
+        const busCarouselSlide = document.getElementById('busCarouselSlide');
+        const busCarouselDots = document.getElementById('busCarouselDots');
+        const busPrevBtn = document.getElementById('busPrevBtn');
+        const busNextBtn = document.getElementById('busNextBtn');
+        
+        const totalBusSlides = 5;
+        let currentBusSlide = 0;
+        
+        // Создаем точки для навигации
+        function createBusDots() {
+            busCarouselDots.innerHTML = '';
+            for (let i = 0; i < totalBusSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'bus-dot';
+                if (i === currentBusSlide) {
+                    dot.classList.add('active');
+                }
+                dot.addEventListener('click', () => {
+                    goToBusSlide(i);
+                });
+                busCarouselDots.appendChild(dot);
+            }
+        }
+        
+        // Переход к слайду
+        function goToBusSlide(slideIndex) {
+            currentBusSlide = slideIndex;
+            updateBusCarousel();
+        }
+        
+        // Обновление карусели
+        function updateBusCarousel() {
+            busCarouselSlide.style.transform = `translateX(-${currentBusSlide * 100}%)`;
+            
+            // Обновляем активную точку
+            document.querySelectorAll('.bus-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentBusSlide);
+            });
+        }
+        
+        // Следующий слайд
+        function nextBusSlide() {
+            currentBusSlide = (currentBusSlide + 1) % totalBusSlides;
+            updateBusCarousel();
+        }
+        
+        // Предыдущий слайд
+        function prevBusSlide() {
+            currentBusSlide = (currentBusSlide - 1 + totalBusSlides) % totalBusSlides;
+            updateBusCarousel();
+        }
+        
+        // Обработчики событий для кнопок
+        busNextBtn.addEventListener('click', nextBusSlide);
+        busPrevBtn.addEventListener('click', prevBusSlide);
+        
+        // Автоматическое переключение каждые 6 секунд
+        let autoBusSlideInterval = setInterval(nextBusSlide, 6000);
+        
+        // Останавливаем авто-переключение при наведении
+        busCarouselSlide.addEventListener('mouseenter', () => {
+            clearInterval(autoBusSlideInterval);
+        });
+        
+        // Возобновляем авто-переключение при уходе мыши
+        busCarouselSlide.addEventListener('mouseleave', () => {
+            autoBusSlideInterval = setInterval(nextBusSlide, 6000);
+        });
+        
+        // Эффекты для карточек
+        const infoBoxes = document.querySelectorAll('.info-box');
+        infoBoxes.forEach(box => {
+            box.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+                this.style.boxShadow = '0 15px 30px rgba(0, 0, 0, 0.4)';
+            });
+            
+            box.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = 'none';
+            });
+        });
+        
+        // Эффект для изображений автобусов
+        const busImages = document.querySelectorAll('.bus-image');
+        busImages.forEach(image => {
+            image.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+                this.style.boxShadow = '0 0 30px rgba(249, 115, 22, 0.3)';
+            });
+            
+            image.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+                this.style.boxShadow = 'none';
+            });
+        });
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация карусели автобусов
+            createBusDots();
+            updateBusCarousel();
+            
+            // Загрузка изображений галереи
+            loadGalleryImages();
+            
+            console.log('Страница загружена. Все изображения должны отображаться корректно.');
+        });
+    </script>
+</body>
+</html>
